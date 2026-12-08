@@ -1,5 +1,10 @@
+ HEAD
 
 data/*.csv
 model.joblib
 __pycache__/
 *.pyc
+
+data/raw/
+data/raw/
+ 7586cbb3bcd14fbc0cfe5936a5aba629cbb38b46
