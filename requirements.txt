@@ -8,4 +8,4 @@ uvicorn
 streamlit
 requests
 jupyter
-ipykernal
+ipykernel
