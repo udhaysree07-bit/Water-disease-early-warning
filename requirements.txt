@@ -8,4 +8,5 @@ uvicorn
 streamlit
 requests
 jupyter
+ipykernel
 python-telegram-bot
