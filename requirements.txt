@@ -10,3 +10,4 @@ requests
 jupyter
 ipykernel
 python-telegram-bot
+shap
