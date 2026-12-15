@@ -5,7 +5,7 @@ from pydantic import BaseModel
 
 app = FastAPI(title="Water Safety Early Warning API")
 
-model = joblib.load("model.joblib")
+model = joblib.load("models/final_water_model.joblib")
 
 
 class WaterSample(BaseModel):
