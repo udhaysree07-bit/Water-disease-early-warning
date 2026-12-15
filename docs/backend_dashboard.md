@@ -23,9 +23,10 @@ Water measurements -> Model (model.joblib) -> FastAPI /predict -> Dashboard (Str
 ![Telegram bot](images/telegram_bot.png)
 
 ## How to run
+## How to run
 1. Install libraries: `pip install -r requirements.txt`
-2. Put `water_potability.csv` in the `data` folder (download from Kaggle).
-3. Create the model file: `python src/feature_importance.py`
+2. The trained model is included in `models/model.joblib` (trained by Person A).
+3. Use the same scikit-learn version as in `requirements.txt` (1.9.1).
 4. Start the API (first terminal): `uvicorn api.main:app --reload`
 5. Start the dashboard (second terminal): `streamlit run app/dashboard.py`
 6. Open `localhost:8501` in the browser.
