@@ -38,7 +38,9 @@ Water measurements -> Model (model.joblib) -> FastAPI /predict -> Dashboard (Str
 4. In Telegram send: `/check 7.0 196 20000 7.1 333 420 14 66 4.0`
 
 ## Honest notes
-- The model is a practice model trained on the Kaggle Water Potability dataset. It reached about 67% accuracy, because the safe and unsafe samples look very similar in this dataset.
+- The model was trained by Person A on the Kaggle Water Potability dataset (Random Forest in a pipeline with median imputation).
+- On a held-out test set of 656 samples it reached about 65% accuracy and a macro F1 of 0.62. It catches about 78% of unsafe water samples and misses about 22%, so it must not be used as a real water test.
+- The safe and unsafe samples look very similar in this dataset, which limits what any model can learn.
 - The result is a risk estimate for learning, not a real water test.
 - The real model will use village-level data (JJM dataset) once it is available.
 - Secrets such as the Telegram token and large data files are not stored in this repository.
