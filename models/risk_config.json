@@ -1,0 +1,11 @@
+{
+  "risk_definition": "risk = P(not safe) = predict_proba[:, 0]",
+  "low_below": 0.4,
+  "high_above": 0.6,
+  "levels": [
+    "Low",
+    "Medium",
+    "High"
+  ],
+  "note": "Cut-offs chosen on training cross-validation, checked once on test data"
+}
