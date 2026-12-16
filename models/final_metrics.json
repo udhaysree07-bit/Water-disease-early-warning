@@ -1,12 +1,22 @@
 {
-  "threshold_on_risk": 0.4,
-  "accuracy": 0.671,
-  "unsafe_recall": 0.948,
-  "unsafe_precision": 0.66,
-  "unsafe_f1": 0.778,
-  "unsafe_missed_as_safe": 21,
-  "safe_flagged_as_unsafe": 195,
-  "share_flagged": 0.875,
-  "version": "v1 - trained on Water Potability (learning dataset)",
-  "risk_definition": "risk = P(not safe) = predict_proba[:, 0]; flag unsafe if risk >= threshold"
+  "alert_0.4": {
+    "threshold": 0.4,
+    "accuracy": 0.671,
+    "unsafe_recall": 0.948,
+    "unsafe_precision": 0.66,
+    "unsafe_f1": 0.778,
+    "missed_unsafe": 21,
+    "false_alarms": 195,
+    "share_flagged": 0.875
+  },
+  "high_0.6": {
+    "threshold": 0.6,
+    "accuracy": 0.562,
+    "unsafe_recall": 0.458,
+    "unsafe_precision": 0.723,
+    "unsafe_f1": 0.56,
+    "missed_unsafe": 217,
+    "false_alarms": 70,
+    "share_flagged": 0.386
+  }
 }
