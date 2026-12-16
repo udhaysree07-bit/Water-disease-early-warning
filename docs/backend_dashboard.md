@@ -39,7 +39,10 @@ Water measurements -> Model (model.joblib) -> FastAPI /predict -> Dashboard (Str
 
 ## Honest notes
 - The model was trained by Person A on the Kaggle Water Potability dataset (Random Forest in a pipeline with median imputation).
-- On a held-out test set of 656 samples it reached about 65% accuracy and a macro F1 of 0.62. It catches about 78% of unsafe water samples and misses about 22%, so it must not be used as a real water test.
+- Preliminary evaluation by Person B on a held-out
+test set of 656 samples: about 65% accuracy and a macro F1 of 0.62. It catches about 78% of
+unsafe water samples and misses about 22%.Person A is currently conducting the formal
+evaluation, and her final results will replace these preliminary numbers.
 - The safe and unsafe samples look very similar in this dataset, which limits what any model can learn.
 - The result is a risk estimate for learning, not a real water test.
 - The real model will use village-level data (JJM dataset) once it is available.
