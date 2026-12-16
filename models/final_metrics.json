@@ -1,0 +1,12 @@
+{
+  "threshold_on_risk": 0.4,
+  "accuracy": 0.671,
+  "unsafe_recall": 0.948,
+  "unsafe_precision": 0.66,
+  "unsafe_f1": 0.778,
+  "unsafe_missed_as_safe": 21,
+  "safe_flagged_as_unsafe": 195,
+  "share_flagged": 0.875,
+  "version": "v1 - trained on Water Potability (learning dataset)",
+  "risk_definition": "risk = P(not safe) = predict_proba[:, 0]; flag unsafe if risk >= threshold"
+}
