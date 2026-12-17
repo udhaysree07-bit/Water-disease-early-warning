@@ -27,3 +27,12 @@ Overall, 61% of test samples are unsafe.
 - The Low group is small (82 samples), so its percentage is uncertain.
 - The dataset has no location or date, and no disease cases. The output estimates water-quality risk from chemical values only.
 - This is a learning prototype and is not a substitute for laboratory testing.
+
+| Operating point (unsafe = positive) | Accuracy | Recall | Precision | F1 (unsafe) | Missed unsafe | False alarms |
+|---|---|---|---|---|---|---|
+| Always warn (baseline) | 0.610 | 1.000 | 0.610 | 0.758 | 0 | 256 |
+| Warn at risk >= 0.4 | 0.671 | 0.948 | 0.660 | 0.778 | 21 | 195 |
+| Warn at risk >= 0.5 (default) | 0.652 | 0.775 | 0.692 | 0.731 | 90 | 138 |
+| High risk only (>= 0.6) | 0.562 | 0.458 | 0.723 | 0.560 | 217 | 70 |
+
+Unsafe is the majority class (61%), so the unsafe-class F1 of "always warn" looks high. Macro F1 (both classes) is a fairer comparison: <your printed values>.
