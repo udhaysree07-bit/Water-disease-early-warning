@@ -112,4 +112,4 @@ Retrain the pipeline on water-quality data that has location and date, and add a
 
 ## Team
 - **Udhay**: data analysis, modeling, evaluation, explainability
-- **<Vinaya>**: API, dashboard, Telegram bot
+- **Vinaya**: API, dashboard, Telegram bot
