@@ -47,3 +47,19 @@ evaluation, and her final results will replace these preliminary numbers.
 - The result is a risk estimate for learning, not a real water test.
 - The real model will use village-level data (JJM dataset) once it is available.
 - Secrets such as the Telegram token and large data files are not stored in this repository.
+
+## API Validation Testing
+
+| Test case | Actual response | Status |
+|---|---|---|
+| Negative values | 422 | Passed |
+| Zero values | 200 | Passed |
+| Empty JSON value | 422 | Passed |
+| Missing required field | 422 | Passed |
+| Text instead of a number | 422 | Passed |
+| Valid water-quality measurements | 200 | Passed |
+
+### Final valid request
+- Risk probability: 0.677
+- Risk level: High
+- Learning-only warning returned.

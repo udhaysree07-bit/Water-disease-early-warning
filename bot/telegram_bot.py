@@ -41,11 +41,10 @@ async def check(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     await update.message.reply_text(
-        f"Result: {result['result']}\n"
-        f"Probability safe: {result['probability_safe']}\n"
+        f"Risk level: {result['risk_level']}\n"
+        f"Risk probability: {result['risk_probability']}\n"
         f"{result['note']}"
     )
-
 
 def main():
     token = os.environ["TELEGRAM_TOKEN"]
