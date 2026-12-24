@@ -1,0 +1,63 @@
+{
+  "model": "imputer(median) -> scaler -> RandomForest (200 trees)",
+  "features_in_order": [
+    "Temp_mean",
+    "pH_mean",
+    "Cond_mean",
+    "DO_mean"
+  ],
+  "units_note": "check units in the dataset README before building input forms",
+  "target": "1 = Poor or Very Poor, 0 = Excellent or Good (CPCB-style class from DO, BOD, pH)",
+  "risk": "risk = predict_proba[:, 1] = P(Poor or Very Poor)",
+  "levels": {
+    "Low": "risk <= low_cut",
+    "Medium": "low_cut < risk < high_cut",
+    "High": "risk >= high_cut"
+  },
+  "low_cut": 0.11,
+  "high_cut": 0.26,
+  "cutoff_targets": {
+    "recall_target": 0.9,
+    "precision_target": 0.75,
+    "min_stations": 30
+  },
+  "label_rule_columns": [
+    "DO_mean",
+    "BOD_mean",
+    "pH_mean"
+  ],
+  "rule_columns_used_as_inputs": [
+    "DO_mean",
+    "pH_mean"
+  ],
+  "validation": "whole states held out (GroupKFold / GroupShuffleSplit)",
+  "repeated_holdout_auc_mean": 0.871,
+  "repeated_holdout_auc_sd": 0.106,
+  "out_of_fold_auc": 0.901,
+  "nested_level_check": [
+    {
+      "level": "Low",
+      "avg_stations": 85.8,
+      "unsafe_share_mean": 0.154,
+      "unsafe_share_sd": 0.137
+    },
+    {
+      "level": "Medium",
+      "avg_stations": 20.8,
+      "unsafe_share_mean": 0.322,
+      "unsafe_share_sd": 0.226
+    },
+    {
+      "level": "High",
+      "avg_stations": 95.7,
+      "unsafe_share_mean": 0.63,
+      "unsafe_share_sd": 0.314
+    }
+  ],
+  "warnings": [
+    "The class is built from DO, BOD and pH only; it is not a drinking-water safety label.",
+    "pH and DO are two of the three label inputs, so scores are partly rule reconstruction.",
+    "Level cut-offs vary a lot between state splits; treat levels as indicative."
+  ],
+  "sklearn_version": "1.9.1"
+}
