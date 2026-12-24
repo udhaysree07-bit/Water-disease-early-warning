@@ -1,61 +1,52 @@
-
 import requests
 import streamlit as st
 
 API_URL = "http://127.0.0.1:8000/predict"
 
-st.title("Water Safety Early Warning")
-st.write("Enter water test values to get a risk estimate. For learning only.")
+st.title("Water Quality Early Warning")
+st.write(
+    "Enter quick field readings. The estimate shows how likely the water body is "
+    "to be classed Poor or Very Poor by CPCB-style criteria. "
+    "For learning only. Not a drinking-water test."
+)
 
-left, right = st.columns(2)
+temperature = st.number_input("Temperature (°C)", 0.0, 50.0, 26.0)
+dissolved_oxygen = st.number_input("Dissolved oxygen (mg/L)", 0.0, 20.0, 5.6)
+ph = st.number_input("pH", 0.0, 14.0, 7.5)
+conductivity = st.number_input("Conductivity (µmho/cm)", 1.0, 500000.0, 789.0)
 
-with left:
-    ph = st.number_input("pH", 0.0, 14.0, 7.0)
-    hardness = st.number_input("Hardness", 0.0, 400.0, 196.0)
-    solids = st.number_input("Solids", 0.0, 70000.0, 20000.0)
-    chloramines = st.number_input("Chloramines", 0.0, 15.0, 7.1)
-    sulfate = st.number_input("Sulfate", 0.0, 500.0, 333.0)
 
-with right:
-    conductivity = st.number_input("Conductivity", 0.0, 800.0, 420.0)
-    organic_carbon = st.number_input("Organic carbon", 0.0, 30.0, 14.0)
-    trihalomethanes = st.number_input("Trihalomethanes", 0.0, 130.0, 66.0)
-    turbidity = st.number_input("Turbidity", 0.0, 7.0, 4.0)
+def show(result):
+    level = result["risk_level"]
+    if level == "High":
+        st.error("Risk level: High")
+    elif level == "Medium":
+        st.warning("Risk level: Medium")
+    else:
+        st.success("Risk level: Low")
+    st.write("Risk probability:", result["risk_probability"])
+    st.progress(min(max(result["risk_probability"], 0.0), 1.0))
+    for message in result["warnings"]:
+        st.info(message)
+    st.caption(result["note"])
+
 
 if st.button("Check water"):
     payload = {
+        "temperature": temperature,
+        "dissolved_oxygen": dissolved_oxygen,
         "ph": ph,
-        "Hardness": hardness,
-        "Solids": solids,
-        "Chloramines": chloramines,
-        "Sulfate": sulfate,
-        "Conductivity": conductivity,
-        "Organic_carbon": organic_carbon,
-        "Trihalomethanes": trihalomethanes,
-        "Turbidity": turbidity,
+        "conductivity": conductivity,
     }
-
     try:
         response = requests.post(API_URL, json=payload, timeout=10)
-        response.raise_for_status()
-        result = response.json()
-
-        risk = result["risk_probability"]
-        level = result["risk_level"]
-
-        st.subheader("Water Risk Assessment")
-
-        if level == "Low":
-            st.success("Risk Level: Low")
-        elif level == "Medium":
-            st.warning("Risk Level: Medium")
-        else:
-            st.error("Risk Level: High")
-
-        st.write("Risk Probability:", risk)
-        st.progress(risk)
-        st.caption(result["note"])
-
-    except Exception as error:
+    except requests.RequestException as error:
         st.warning("Could not reach the API. Is the server running?")
         st.write(error)
+    else:
+        if response.status_code == 422:
+            st.error("One of the values is not physically possible. Please check the inputs.")
+        elif response.ok:
+            show(response.json())
+        else:
+            st.error(f"The API returned an error ({response.status_code}).")

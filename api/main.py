@@ -3,43 +3,73 @@ import pandas as pd
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="Water Safety Early Warning API")
+app = FastAPI(title="Water Quality Early Warning API")
 
-model = joblib.load("models/model.joblib")
+# Change these lines when the final model is ready
+MODEL_PATH = "placeholder_cpcb_model.joblib"
+MEDIUM_FROM = 0.4
+HIGH_FROM = 0.6
+
+model = joblib.load(MODEL_PATH)
+
+# API field name -> column name the model was trained on
+COLUMNS = {
+    "temperature": "Temp_mean",
+    "dissolved_oxygen": "DO_mean",
+    "ph": "pH_mean",
+    "conductivity": "Cond_mean",
+}
+
+# Range seen in the training data (min, max)
+SEEN = {
+    "temperature": (9.0, 32.0),
+    "dissolved_oxygen": (0.3, 11.0),
+    "ph": (4.6, 10.2),
+    "conductivity": (18.5, 35000.0),
+}
 
 
 class WaterSample(BaseModel):
-    ph: float = Field(ge=0, le=14)
-    Hardness: float = Field(ge=0)
-    Solids: float = Field(ge=0)
-    Chloramines: float = Field(ge=0)
-    Sulfate: float = Field(ge=0)
-    Conductivity: float = Field(ge=0)
-    Organic_carbon: float = Field(ge=0)
-    Trihalomethanes: float = Field(ge=0)
-    Turbidity: float = Field(ge=0)
+    temperature: float = Field(ge=0, le=50, description="Temperature in degrees C")
+    dissolved_oxygen: float = Field(ge=0, le=20, description="Dissolved oxygen in mg/L")
+    ph: float = Field(ge=0, le=14, description="pH")
+    conductivity: float = Field(gt=0, le=500000, description="Conductivity in umho/cm")
 
 
 @app.get("/")
 def home():
-    return {"message": "Water safety API is running"}
+    return {"message": "Water quality API is running"}
 
 
 @app.post("/predict")
 def predict(sample: WaterSample):
-    data = pd.DataFrame([sample.model_dump()])
+    values = sample.model_dump()
+    row = {COLUMNS[name]: value for name, value in values.items()}
+    risk = float(model.predict_proba(pd.DataFrame([row]))[0][1])
 
-    risk = float(model.predict_proba(data)[0][0])
-
-    if risk < 0.4:
-        level = "Low"
-    elif risk <= 0.6:
+    if risk >= HIGH_FROM:
+        level = "High"
+    elif risk >= MEDIUM_FROM:
         level = "Medium"
     else:
-        level = "High"
+        level = "Low"
+
+    warnings = []
+    for name, value in values.items():
+        low, high = SEEN[name]
+        if value < low or value > high:
+            warnings.append(
+                f"{name} = {value} is outside the range the model has seen "
+                f"({low} to {high}), so this estimate is less reliable."
+            )
 
     return {
         "risk_probability": round(risk, 3),
         "risk_level": level,
-        "note": "Risk estimate for learning only, not an official water safety test."
+        "warnings": warnings,
+        "note": (
+            "Estimate of how likely a surface-water body is to be classed Poor or "
+            "Very Poor by CPCB-style criteria, from quick field readings. "
+            "For learning only. Not a drinking-water test."
+        ),
     }
