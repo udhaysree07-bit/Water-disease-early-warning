@@ -1,22 +1,31 @@
 # Backend, Dashboard and Telegram Bot: CPCB version (Person B)
 
 ## What it does
-A user enters four quick readings of a lake, pond or tank: temperature, dissolved oxygen, pH and conductivity. The system estimates how likely the water body is to be classed Poor or Very Poor by CPCB-style criteria, and returns a risk probability, a Low / Medium / High level, and warnings.
+A user enters four quick readings of a lake, pond or tank: temperature, dissolved oxygen, pH and conductivity. The system estimates how likely the water body is to be classed Poor or Very Poor, and returns a risk probability, a Low / Medium / High level, and warnings.
 
 Flow: four readings -> model -> FastAPI /predict -> dashboard (Streamlit) and Telegram bot.
 
 ## Screenshots
+These were taken during development with an earlier temporary model, so their numbers differ from the final results in the table below. They show the interface and the replies, not the final model's output.
+
 ![API](images/cpcb_api.png)
 ![Dashboard](images/cpcb_dashboard.png)
 ![Telegram bot](images/cpcb_telegram.png)
 
-## Test results (temporary model)
+## Model (trained by Person A)
+- File: `models/india_field_model.joblib` (details in `models/india_field_model_info.json`).
+- Pipeline: median imputer, scaler, Random Forest with 200 trees. Inputs in order: temperature, pH, conductivity, dissolved oxygen.
+- Target: Poor or Very Poor (1) versus Excellent or Good (0), a CPCB-style class built from dissolved oxygen, BOD and pH.
+- Validation: whole states held out. AUC about 0.87 on repeated hold-outs (standard deviation 0.11) and 0.90 out-of-fold.
+- Levels: Low at risk 0.11 or below, Medium between 0.11 and 0.26, High at 0.26 or above. The cut-offs were chosen to catch about 90% of unsafe stations.
+- In the hold-out check, the share of unsafe stations was about 15% for Low, 32% for Medium and 63% for High, with large differences between states. Levels are indicative only.
+
+## Test results (final model)
 | Input (temperature, oxygen, pH, conductivity) | Result |
 |---|---|
-| 26, 5.6, 7.5, 789 | Low, 0.26 |
-| 25, 6.9, 7.6, 292 | Low, 0.025 |
-| 26.5, 3.0, 7.4, 1258 | High, 1.0, warning shown |
-| 45, 5.6, 7.5, 789 | Low, 0.37, range warning shown |
+| 26, 5.6, 7.5, 789 | Medium, 0.216 |
+| 26.5, 3.0, 7.4, 1258 | High, 1.0 |
+| 25, 6.9, 7.6, 292 | Low, 0.009 |
 | pH 20 | Rejected |
 | Missing value or text | Rejected |
 
@@ -27,16 +36,15 @@ The API, dashboard and bot gave the same result for the same inputs.
 - The data file is not stored in this repository.
 
 ## How to run
-1. `pip install -r requirements.txt`
-2. Set `MODEL_PATH` at the top of `api/main.py` to the model file. It currently points to a temporary placeholder model that exists only on the author's laptop.
-3. `uvicorn api.main:app --reload`
-4. `streamlit run app/dashboard.py`
-5. Telegram bot: set the `TELEGRAM_TOKEN` environment variable (never save it in a file), then `python bot/telegram_bot.py`
+1. `pip install -r requirements.txt` (scikit-learn 1.9.1 is needed to load the model).
+2. `uvicorn api.main:app --reload`
+3. `streamlit run app/dashboard.py`
+4. Telegram bot: set the `TELEGRAM_TOKEN` environment variable (never save it in a file), then `python bot/telegram_bot.py`
 
 ## Honest notes
 - The stations are lakes, ponds and tanks. This is not a drinking-water test and not a disease predictor.
-- Only the quick readings are used as inputs, because the class is built from a rule over measurements.
+- The class is built from dissolved oxygen, BOD and pH only. It is not a drinking-water safety label, and it does not use bacteria counts.
+- Dissolved oxygen and pH are inputs and also part of the label rule, so the scores are partly a reconstruction of the rule.
 - Many coastal lakes with very high conductivity are classed Good or Excellent, so the class does not mean the water is drinkable.
-- Each row in the data is a station's yearly average, so real field accuracy is likely lower.
-- The temporary model was trained on all stations with no held-out test set, so its probabilities (for example 1.0) are overconfident. No accuracy figure is reported for it.
-- The Low / Medium / High cut-offs (0.4 and 0.6) are placeholders.
+- Each row in the data is a station's yearly average, so accuracy on a single field reading is likely lower.
+- High does not mean the water is likely unsafe. It means the risk is much higher than average.
