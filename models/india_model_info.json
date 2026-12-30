@@ -1,0 +1,15 @@
+{
+  "features_in_order": [
+    "FColi_mean",
+    "TColi_mean",
+    "Cond_mean",
+    "Nitrate_mean",
+    "Temp_mean"
+  ],
+  "target": "1 = Poor or Very Poor (class built from DO, BOD, pH), 0 = Excellent or Good",
+  "risk": "risk = predict_proba[:, 1] = P(Poor or Very Poor)",
+  "validation": "5-fold, whole states held out (GroupKFold)",
+  "pooled_auc": 0.834,
+  "mean_fold_auc": 0.742,
+  "sklearn_version": "1.9.1"
+}
