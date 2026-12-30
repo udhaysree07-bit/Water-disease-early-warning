@@ -47,7 +47,7 @@ async def check(update: Update, context: ContextTypes.DEFAULT_TYPE):
         f"Risk probability: {result['risk_probability']}\n"
     )
     if result["risk_level"] == "High":
-        message = "WARNING: this water body is likely to be classed Poor or Very Poor.\n\n" + message
+                message = "WARNING: High risk level. Readings like these are often seen at stations classed Poor or Very Poor.\n\n" + message
     for warning in result["warnings"]:
         message += f"Note: {warning}\n"
     message += result["note"]
